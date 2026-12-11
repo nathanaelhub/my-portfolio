@@ -8,6 +8,7 @@ import {
   DatabaseConvCover,
   EthicalDecisionCover,
   NashvilleBlogCover,
+  PlainLanguageCover,
   ThreeIdsCover,
 } from "./CoverArt";
 
@@ -24,6 +25,7 @@ export const blogCoverMeta: Record<string, BlogCoverMeta> = {
   "ethical-decision-making-data": { Component: EthicalDecisionCover, tint: "#f3f7f3", accent: "#3a8a4a" },
   "nashville-airbnb-analysis": { Component: NashvilleBlogCover, tint: "#eef4ee", accent: "#3a8a4a" },
   "three-ids-one-user": { Component: ThreeIdsCover, tint: "#eef4fb", accent: "#2a6fc4" },
+  "what-plain-language-costs": { Component: PlainLanguageCover, tint: "#fbf3ec", accent: "#b5532a" },
 };
 
 const FALLBACK_ACCENT = "#d97757";
