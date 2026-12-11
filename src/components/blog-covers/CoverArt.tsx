@@ -384,3 +384,33 @@ export function ThreeIdsCover() {
     </svg>
   );
 }
+
+// 07 — What plain language costs: two rewrites of one letter; the plainer one loses lines.
+export function PlainLanguageCover() {
+  const Letter = ({ x, label, kept, lost }: { x: number; label: string; kept: string; lost: number[] }) => (
+    <g transform={`translate(${x},48)`}>
+      <rect x="0" y="0" width="120" height="160" rx="3" fill="#fffdf8" stroke="#1c1b18" strokeOpacity="0.25" />
+      {Array.from({ length: 11 }, (_, i) => {
+        const w = [88, 96, 72, 92, 80, 96, 64, 90, 84, 70, 52][i];
+        const gone = lost.includes(i);
+        return (
+          <line key={i} x1="14" y1={20 + i * 12} x2={14 + w} y2={20 + i * 12}
+            stroke={gone ? "#b5532a" : "#1c1b18"} strokeOpacity={gone ? 0.9 : 0.35}
+            strokeWidth={gone ? 2 : 3} strokeDasharray={gone ? "3 3" : undefined} />
+        );
+      })}
+      <text x="60" y="184" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="10" fill="#1c1b18">{label}</text>
+      <text x="60" y="200" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#b5532a">{kept}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <Letter x={60} label="GRADE 6" kept="96.2% kept" lost={[7]} />
+      <Letter x={220} label="GRADE 4" kept="90.2% kept" lost={[2, 5, 9]} />
+      <path d="M 186 128 L 214 128 M 206 121 L 214 128 L 206 135" fill="none" stroke="#1c1b18" strokeOpacity="0.4" strokeWidth="1.5" />
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        CRITICAL FACTS KEPT
+      </text>
+    </svg>
+  );
+}
