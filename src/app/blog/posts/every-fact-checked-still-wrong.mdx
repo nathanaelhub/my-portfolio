@@ -1,0 +1,47 @@
+---
+title: "Every fact checked out, and the summary was still wrong"
+summary: "Nashville Council Digest turns Metro Council bills into plain language, and code checks every fact before anything is published. This post is about the errors that check can't see."
+publishedAt: "2026-12-15"
+tag: "Civic Data"
+topic: "Civic"
+readMins: 4
+excerpt: "One summary passed every fact check I had and still made a festival firearms ban sound like something you could get waived."
+---
+
+## The problem
+
+Nashville's Metro Council agendas run to 100 to 170 items, written in legal language. I wanted a page a resident could read in a few minutes and filter to their own district, without asking them to trust a model's reading of the law.
+
+I built it with Claude Code. Claude writes a plain-language summary of each bill, and code decides whether it gets published. The outcome, the sponsors and the district never come from Claude at all. They come from the city's records and Metro's parcel map.
+
+## The check I trusted first
+
+The first check is plain code. Every dollar amount, number, district, file number and name in a summary has to appear in the official text Claude was shown. If one doesn't, Claude gets one retry with the problems listed. If it still fails, the site shows the official title instead.
+
+It's strict on purpose. One summary added 36 and 96 feet of new sewer pipe into "about 132 feet". That's correct, but 132 isn't in the text, so it isn't published. I'd rather show a dry title than a fact the site can't point to.
+
+To see what it misses, I took 80 published summaries and planted one known error in copies of each, 281 errors in all. The checker caught changed dollar amounts and made-up names almost every time. It caught none of the 62 copies where two names from the bill were swapped, and none of the 44 where the opening verb was reversed, "Approves" turned into "Rejects". Every fact was still in the text. It was just attached to the wrong thing.
+
+A second Claude reading, not told which copies were altered, caught 56 of 59 real swaps and all 44 reversals.
+
+## What the second reading found
+
+So now every summary that passes the code check is also read by Claude against the bill, and a summary it flags is replaced by the official title too. On October 30, 2026 it read all 1,124 summaries that had passed the checker, for USD 7.57, and flagged 14.
+
+Read against their texts, those 14 came out as 6 real errors, 3 loose wordings, 1 copied from a garbled bill text, and 4 false alarms. The worst was a CMA Fest bill. The text bans firearms, knives and drones outright. The summary had "unless approved by CMA or Metro" in a place where it read as covering all of them. Every word and number in it was in the bill. A presence check had no way to know.
+
+That reading of the 14 flags was done by Claude in the same session that built the project, not by an independent person. The repo says so, and the summaries, texts and verdicts are all in it for anyone to check.
+
+## Why the judge can only say no
+
+A model checking a model has problems of its own. In 4 of the 14 flags, the judge's own explanation said it found nothing wrong. So the rule is that the judge can only hold a summary back, never put one up. A false alarm costs a resident a plain-language summary. It doesn't cost accuracy.
+
+The judge got audited too, by another project of mine, [judge-audit](https://github.com/nathanaelhub/judge-audit). It found that the judge's rule, "leaving details out is fine", let through omissions that change what an item does. In November the rule got stricter. Judging in batches of 8 under the new rule raised 41 flags, many of them arguing themselves out of it, so each flag is now judged again alone and the solo verdict kept. 6 of 41 held up.
+
+One summary still gets through the judge either way. BL2026-1565 says projects over USD 5 million still need a completed cost itemization form, and the ordinance exempts some of them. It sits in a short file of summaries held back by hand.
+
+## What it still can't do
+
+Neither check reads a bill the way a lawyer would. The checker can't tell which clause a number belongs to, and the judge still misses some swaps, including one where a grant's giver and receiver were reversed. The summaries say what an item does, not why, or who supports it.
+
+The data runs from January 20, 2026 through the 2026-11-05 meeting. The [live site](https://nathanaelhub.github.io/nashville-council-digest/) has a page for every meeting, district and bill, the code and every eval are in the [repo](https://github.com/nathanaelhub/nashville-council-digest), and there's a short summary on the [project page](/work/nashville-council-digest).

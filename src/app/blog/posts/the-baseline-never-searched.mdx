@@ -1,0 +1,45 @@
+---
+title: "My finance plugin's biggest eval win didn't survive the transcripts"
+summary: "An MCP server that gives Claude free, cited SEC and FRED data for comps and DCF work. Its first eval said the plugin won on judgment. The transcripts said otherwise."
+publishedAt: "2026-12-15"
+tag: "Evaluation"
+topic: "Analysis"
+readMins: 4
+excerpt: "The first write-up said the plugin's gains came from judgment, not lookup. The same day, a re-run with transcripts showed the baseline had mostly just not looked."
+---
+
+## What I built
+
+Anthropic's financial-services plugins have /comps and /dcf workflows that tell Claude to pull data from a connector first and cite every input. Every connector they ship with is a paid terminal. Without a subscription, the skills fall back to web search, which they warn against.
+
+So I built open-finance-mcp with Claude Code. It's an MCP server with eight read-only tools and no API keys. It reads standardized financials from SEC EDGAR, filing links, Treasury yields and FX rates from FRED, and prices and beta. Every number comes back with its source: the XBRL concept, the filing accession and a link to the filing. When something is missing it says so instead of guessing. If a company reports no debt, enterprise value is left empty rather than assuming zero debt.
+
+## The first result
+
+To see if it helped, I used claude plugin eval. Each case runs with the plugin and without it, 3 runs per arm, on live data, and both arms can use web search. The first published run had 8 cases and a mean of 0.96 with the plugin against 0.73 without.
+
+The biggest gaps were on bank multiples and peer comps, 1.00 against 0.33 on both. The write-up explained them. Without the plugin, Claude had computed an EV/EBITDA for a bank instead of rejecting the multiple, and built beverage comps without flagging the data caveats. The first line of the reading said "the gains come from judgment, not lookup."
+
+That's the result I wanted. It made the plugin sound like more than a faster lookup.
+
+## What the transcripts showed
+
+That first run didn't keep transcripts, so a score could be seen but not explained. The suite was run again the same day with transcripts kept, now 10 cases, and the baseline's runs were checked for whether they actually searched.
+
+They mostly had. The baseline used web search in 27 of 30 runs. On bank multiples it scored 1.00 and on comps 0.83. A web-searching baseline matched the plugin on bank multiples, DCF inputs and the single historical facts. The earlier gaps most likely came from baseline runs that never searched, but without transcripts that can't be confirmed. So those numbers were withdrawn instead of being averaged in, and the results page says so in a section called Correction.
+
+Two more rows turned out to be the judge, not the plugin. On the Toyota IFRS case, a failed baseline answer had a real flaw, but not one the rubric asked about, so the judge's fail didn't follow its own criteria. The new-registrant case is noisy in both arms, and the Haiku judge has failed correct, fully cited answers on both sides. Before any of this, the first run's transcripts had already found three grader bugs, including one that failed accurate answers in both arms.
+
+## What held up
+
+The new mean is 0.98 against 0.74, but the biggest single gap is in a different case. Asked for Coca-Cola's Q2 2026 numbers, the baseline never searched. It assumed the quarter was past its knowledge and declined, scoring 0.07. With the plugin, every run read the earnings release, which is filed weeks before the quarter reaches SEC's XBRL API, and scored 1.00.
+
+The other wins were cost and consistency. With the plugin a run cost USD 0.13 on average against USD 0.52 without. On peer comps it was USD 0.18 against USD 2.96, because the baseline fetches page after page to build the same table. And with the plugin no case averaged below 0.78, while without it runs of the same case ranged from 0 to 1 on two cases.
+
+So the honest pitch is smaller than the first one. Fresh data, cost and consistency. On judgment, a baseline that searches is mostly a tie.
+
+## What it can't tell you
+
+It's 3 runs per arm, the judges are Haiku, and the data is live. The results page calls it a read on where the plugin changes behavior and cost, not a benchmark. The Toyota case also hasn't been re-run since IFRS filers were added in October, so its row reflects the server as it was on 2026-10-02.
+
+The re-run instructions now keep transcripts, and they say scores without them can't be audited. The per-case results and the correction are in the [repo](https://github.com/nathanaelhub/open-finance-mcp), and there's a short summary on the [project page](/work/open-finance-mcp).

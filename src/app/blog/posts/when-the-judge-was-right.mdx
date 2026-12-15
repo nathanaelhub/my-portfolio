@@ -1,0 +1,51 @@
+---
+title: "Five votes out of five, and the test was wrong"
+summary: "judge-audit measures how far an AI judge's pass or fail verdict can be trusted. This post is about the two times its most confident errors turned out to be mine."
+publishedAt: "2026-12-15"
+tag: "Evaluation"
+topic: "Statistics"
+readMins: 4
+excerpt: "The fix for a shaky AI judge is usually more votes. When a judge is wrong on every vote, more votes just make the wrong answer look more certain."
+---
+
+## Where it started
+
+I was auditing the evals for open-finance-mcp, a finance data server I built. A Claude Haiku judge graded each answer three times and took the majority. It failed answers that met every clause of their rubric, and it did so unanimously.
+
+The usual fix is more votes. I wanted to know whether that would have helped here, so I built judge-audit with Claude Code.
+
+## What I built
+
+The idea is to grade responses whose correct verdict is known before any judge sees them. A reference answer meets every clause. The same answer gets reworded, turned into a table, or padded with filler, and it should still pass. A minimal fail is the reference with one clause broken on purpose, like a swapped GAAP label or double-counted debt.
+
+The first dataset has 79 items built from the open-finance rubrics. Haiku, Sonnet and Opus each judged every item 5 times.
+
+Besides accuracy, it measures whether repeat votes are independent. That's the error intraclass correlation, or ICC. If a judge's mistakes are random, a majority of 3 cancels most of them. If the mistakes stick to certain items, every vote repeats the same mistake, and 3 votes are worth little more than 1.
+
+## Votes that were wrong together
+
+Haiku got four items wrong, two of them on all five votes. Its error ICC was 0.80, which means three votes were worth 1.2 independent ones. Majority-of-3 accuracy was 97%, where three independent votes would have given 100%. Same pattern as the open-finance audit.
+
+The judges' reasoning showed the items were at fault, not the judges. One rubric asked for every input to have a named source with a link or accession number. The response sourced a figure to "prices from Yahoo Finance (unofficial)" and gave no link. The judges were right. On another task they said the accession numbers looked invented. They were. I had made them up.
+
+After fixing the items, with a real link for that figure and the Toyota items rebuilt from Toyota's real filing data, all three judges reached 100%. No item was failed more than once in five votes.
+
+So more votes would not have fixed the first run. They would only have made the wrong answer look more certain. Errors locked to an item are a signal to check the item, not to add votes.
+
+## Then it happened again
+
+In November I pointed it at a second judge, the one that decides which summaries get published on my Nashville Council Digest. The digest's labeled summaries became 191 items across 50 bills.
+
+Errors were locked to items again. Sonnet's error ICC was 0.90, so three votes were worth 1.1. And again, some of the misses were labels, not the judge.
+
+One was a bug in my own converter. It labeled a planted name swap harmless only if the digest's judge had accepted it. That made the labels depend on the judge being audited. "A contract between A and B" written as "between B and A" was marked an error because the old judge flagged it. Sonnet passed it 5 of 5, correctly. Harmless swaps are now decided from the text, with a test.
+
+Four of Sonnet's other repeat misses were among the 6 "real errors" from the digest's own review. Sonnet named the exact problem each time and called it minor, and the digest's rule does say leaving details out is fine. That review was done by Claude, not an independent person, so those labels are arguable.
+
+When I tightened the rule so an omission isn't fine if it drops a condition the summary depends on, Sonnet caught 3 of 6 and failed one published summary 4 of 5 times. It says projects over 5 million dollars still need a cost itemization form, and the ordinance exempts some of them. Under the stricter rule that's a real error, and it's on the digest today.
+
+## What it can't tell you
+
+The finance set is 79 items in one domain, written by one person. Every judge caught all 23 minimal fails, so it barely tests false passes. Harder near-miss failures would. Opus also helped validate the labels in a one-vote pilot, so its accuracy there isn't independent. And the judges ran with this repo's prompt, so the numbers say how these models judge these rubrics, not how any other tool's grader does.
+
+The second finance run was 1,185 calls for USD 4.08 at API prices. The council runs were 2,865 calls for USD 10.58. The code, both datasets and every verdict with its reasoning are in the [repo](https://github.com/nathanaelhub/judge-audit), and there's a short summary on the [project page](/work/judge-audit).

@@ -9,6 +9,16 @@ import {
   EthicalDecisionCover,
   NashvilleBlogCover,
   PlainLanguageCover,
+  TenKDiffCover,
+  AccessQuarterCover,
+  FactCheckedCover,
+  Float32Cover,
+  NoiseBlobsCover,
+  HoldingStillWonCover,
+  NotAskedCover,
+  PublicRecordsCover,
+  BaselineSearchedCover,
+  JudgeVotesCover,
   ThreeIdsCover,
 } from "./CoverArt";
 
@@ -26,6 +36,16 @@ export const blogCoverMeta: Record<string, BlogCoverMeta> = {
   "nashville-airbnb-analysis": { Component: NashvilleBlogCover, tint: "#eef4ee", accent: "#3a8a4a" },
   "three-ids-one-user": { Component: ThreeIdsCover, tint: "#eef4fb", accent: "#2a6fc4" },
   "what-plain-language-costs": { Component: PlainLanguageCover, tint: "#fbf3ec", accent: "#b5532a" },
+  "a-diff-that-states-its-error-rate": { Component: TenKDiffCover, tint: "#f3f1ec", accent: "#b5532a" },
+  "a-quarter-of-the-barriers": { Component: AccessQuarterCover, tint: "#eef6f3", accent: "#2f7a6b" },
+  "every-fact-checked-still-wrong": { Component: FactCheckedCover, tint: "#eef2f6", accent: "#2f5d8a" },
+  "float32-that-wasnt": { Component: Float32Cover, tint: "#f8efea", accent: "#a8452f" },
+  "good-noise-guesses-bad-digits": { Component: NoiseBlobsCover, tint: "#eef1f8", accent: "#3f5fa8" },
+  "holding-still-won": { Component: HoldingStillWonCover, tint: "#f4f1ea", accent: "#b5532a" },
+  "not-asked-is-not-zero": { Component: NotAskedCover, tint: "#eef4f1", accent: "#2f6f5e" },
+  "public-records-i-left-out": { Component: PublicRecordsCover, tint: "#eff5f0", accent: "#3d7a5a" },
+  "the-baseline-never-searched": { Component: BaselineSearchedCover, tint: "#f8f1e6", accent: "#a8611b" },
+  "when-the-judge-was-right": { Component: JudgeVotesCover, tint: "#f4f0f8", accent: "#7a4fb0" },
 };
 
 const FALLBACK_ACCENT = "#d97757";

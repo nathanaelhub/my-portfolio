@@ -414,3 +414,317 @@ export function PlainLanguageCover() {
     </svg>
   );
 }
+
+// 10k-diff: paragraphs from two filings matched by content, most links right, one templated pair wrong.
+export function TenKDiffCover() {
+  const left = [70, 92, 60, 84, 96, 76, 88];
+  const right = [84, 70, 96, 62, 90, 78, 88];
+  // [left row, right row, wrong?]
+  const links: [number, number, boolean][] = [
+    [0, 1, false], [1, 0, false], [2, 3, false], [3, 2, true], [4, 4, false], [5, 6, false], [6, 5, false],
+  ];
+  const y = (i: number) => 62 + i * 24;
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <text x="110" y="40" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="10" fill="#1c1b18">FY2024</text>
+      <text x="290" y="40" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="10" fill="#1c1b18">FY2025</text>
+      {left.map((w, i) => (
+        <line key={`l${i}`} x1={150 - w} y1={y(i)} x2="150" y2={y(i)} stroke="#1c1b18" strokeOpacity="0.35" strokeWidth="3" />
+      ))}
+      {right.map((w, i) => (
+        <line key={`r${i}`} x1="250" y1={y(i)} x2={250 + w} y2={y(i)} stroke="#1c1b18" strokeOpacity="0.35" strokeWidth="3" />
+      ))}
+      {links.map(([a, b, wrong], i) => (
+        <path key={`k${i}`} d={`M 156 ${y(a)} C 200 ${y(a)}, 200 ${y(b)}, 244 ${y(b)}`} fill="none"
+          stroke={wrong ? "#b5532a" : "#1c1b18"} strokeOpacity={wrong ? 0.9 : 0.3}
+          strokeWidth={wrong ? 2 : 1.2} strokeDasharray={wrong ? "3 3" : undefined} />
+      ))}
+      <text x="200" y="250" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#b5532a">41 of 45 right (91%)</text>
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        BORDERLINE MATCHES, CHECKED
+      </text>
+    </svg>
+  );
+}
+
+// The 77 Level A/AA failures W3C documented on its demo pages, as a grid. axe flagged 20 of them.
+export function AccessQuarterCover() {
+  const cols = 11;
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      {Array.from({ length: 77 }, (_, i) => {
+        const found = i < 20;
+        const x = 82 + (i % cols) * 22;
+        const y = 60 + Math.floor(i / cols) * 22;
+        return (
+          <rect key={i} x={x} y={y} width="14" height="14" rx="2"
+            fill={found ? "#2f7a6b" : "#fffdf8"} fillOpacity={found ? 0.85 : 1}
+            stroke={found ? "#2f7a6b" : "#1c1b18"} strokeOpacity={found ? 1 : 0.25}
+            strokeDasharray={found ? undefined : "2 2"} />
+        );
+      })}
+      <text x="82" y="44" fontFamily="Geist Mono, monospace" fontSize="10" fill="#2f7a6b">20 FLAGGED BY AXE</text>
+      <text x="318" y="44" textAnchor="end" fontFamily="Geist Mono, monospace" fontSize="10" fill="#1c1b18">OF 77</text>
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        DOCUMENTED BARRIERS FOUND: 26%
+      </text>
+    </svg>
+  );
+}
+
+// Every fact checked, still wrong: 1,124 summaries that passed the code check, 14 the second reading flagged, 6 real errors.
+export function FactCheckedCover() {
+  const cols = 44;
+  const flagged = [57, 141, 203, 266, 349, 418, 487, 560, 633, 702, 781, 858, 941, 1037];
+  const real = [141, 349, 560, 702, 858, 1037];
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <rect x="38" y="30" width="324" height="196" rx="3" fill="#fffdf8" stroke="#1c1b18" strokeOpacity="0.15" />
+      {Array.from({ length: 1124 }, (_, i) => {
+        const cx = 50 + (i % cols) * 7;
+        const cy = 42 + Math.floor(i / cols) * 7;
+        if (real.includes(i)) return <circle key={i} cx={cx} cy={cy} r="3" fill="#2f5d8a" />;
+        if (flagged.includes(i)) return <circle key={i} cx={cx} cy={cy} r="2.6" fill="none" stroke="#2f5d8a" strokeWidth="1.2" />;
+        return <circle key={i} cx={cx} cy={cy} r="1.4" fill="#1c1b18" fillOpacity="0.22" />;
+      })}
+      <text x="200" y="248" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="10" fill="#1c1b18">
+        1,124 PASSED · 14 FLAGGED · 6 REAL ERRORS
+      </text>
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        EVERY FACT WAS IN THE TEXT
+      </text>
+    </svg>
+  );
+}
+
+// GPT from Scratch: one float64 scalar constant upcasts everything downstream
+// of a float32 model. Fixed, a training step went from 229 ms to 72 ms.
+export function Float32Cover() {
+  const steps = [
+    { x: 30, label: "EMB", t: "f32" },
+    { x: 100, label: "Q·Kᵀ", t: "f32" },
+    { x: 210, label: "SOFTMAX", t: "f64" },
+    { x: 280, label: "MLP", t: "f64" },
+  ];
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <line x1="30" y1="110" x2="370" y2="110" stroke="#1c1b18" strokeOpacity="0.25" strokeWidth="2" />
+      {steps.map((s) => {
+        const up = s.t === "f64";
+        return (
+          <g key={s.label} transform={`translate(${s.x},86)`}>
+            <rect x="0" y="0" width="64" height="48" rx="3" fill="#fffdf8"
+              stroke={up ? "#a8452f" : "#1c1b18"} strokeOpacity={up ? 0.9 : 0.3} strokeWidth={up ? 1.5 : 1} />
+            <text x="32" y="21" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#1c1b18">{s.label}</text>
+            <text x="32" y="37" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="10"
+              fill={up ? "#a8452f" : "#8a8478"}>{s.t}</text>
+          </g>
+        );
+      })}
+      <circle cx="187" cy="110" r="13" fill="#a8452f" opacity="0.15" />
+      <circle cx="187" cy="110" r="5" fill="#a8452f" />
+      <text x="187" y="72" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#a8452f">1/√d</text>
+      <line x1="187" y1="76" x2="187" y2="100" stroke="#a8452f" strokeOpacity="0.6" />
+      <text x="200" y="200" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="14" fill="#1c1b18">
+        229 ms → 72 ms
+      </text>
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        ONE TRAINING STEP
+      </text>
+    </svg>
+  );
+}
+
+// Diffusion in NumPy: at t = 950 the ε-model's noise error is tiny,
+// but its clean-digit error is worse than guessing the average digit.
+export function NoiseBlobsCover() {
+  const bars = [
+    { y: 70, w: 0.03, label: "NOISE ERROR", value: "0.03", hot: false },
+    { y: 130, w: 0.26, label: "AVERAGE DIGIT", value: "0.26", hot: false },
+    { y: 190, w: 0.81, label: "DIGIT ERROR", value: "0.81", hot: true },
+  ];
+  const scale = 300; // px per unit of MSE
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <line x1="60" y1="50" x2="60" y2="230" stroke="#1c1b18" strokeOpacity="0.3" />
+      {bars.map((b) => (
+        <g key={b.label}>
+          <text x="60" y={b.y - 8} fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.12em">
+            {b.label}
+          </text>
+          <rect x="60" y={b.y} width={Math.max(3, b.w * scale)} height="22" rx="2"
+            fill={b.hot ? "#3f5fa8" : "#1c1b18"} fillOpacity={b.hot ? 0.9 : 0.3} />
+          <text x={66 + Math.max(3, b.w * scale)} y={b.y + 15} fontFamily="Geist Mono, monospace" fontSize="10"
+            fill={b.hot ? "#3f5fa8" : "#1c1b18"}>
+            {b.value}
+          </text>
+        </g>
+      ))}
+      <line x1={60 + 0.26 * scale} y1="130" x2={60 + 0.26 * scale} y2="222" stroke="#1c1b18" strokeOpacity="0.35" strokeDasharray="3 3" />
+      <text x="292" y="182" textAnchor="end" fontFamily="Geist Mono, monospace" fontSize="9" fill="#3f5fa8">÷ 0.08</text>
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        MSE AT t = 950, ε-PREDICTION
+      </text>
+    </svg>
+  );
+}
+
+// rust-backtester: SPY out of sample, walk-forward against buy-and-hold. Holding ends higher.
+export function HoldingStillWonCover() {
+  const curve = (end: number, dips: number[], seed: number) => {
+    const pts: string[] = [];
+    for (let i = 0; i <= 60; i++) {
+      const t = i / 60;
+      const wob = Math.sin(i * 0.9 + seed) * 4 + dips.reduce((s, d) => s + Math.max(0, 28 - Math.abs(i - d) * 6), 0);
+      pts.push(`${50 + t * 300},${230 - t * end + wob}`);
+    }
+    return "M " + pts.join(" L ");
+  };
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <line x1="50" y1="240" x2="350" y2="240" stroke="#1c1b18" strokeOpacity="0.2" />
+      <path d={curve(170, [12, 40], 0)} fill="none" stroke="#1c1b18" strokeOpacity="0.45" strokeWidth="2" />
+      <path d={curve(135, [], 2)} fill="none" stroke="#b5532a" strokeWidth="2.5" />
+      <text x="356" y="66" fontFamily="Geist Mono, monospace" fontSize="9" fill="#1c1b18">×9.03</text>
+      <text x="356" y="100" fontFamily="Geist Mono, monospace" fontSize="9" fill="#b5532a">×6.57</text>
+      <text x="60" y="44" fontFamily="Geist Mono, monospace" fontSize="9" fill="#1c1b18">buy-and-hold</text>
+      <text x="60" y="58" fontFamily="Geist Mono, monospace" fontSize="9" fill="#b5532a">walk-forward</text>
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        SPY, OUT OF SAMPLE
+      </text>
+    </svg>
+  );
+}
+
+// Not asked is not zero: the same household form, v1 fills unasked facts with 0, v2 leaves them null and asks.
+export function NotAskedCover() {
+  const Form = ({ x, label, rows }: { x: number; label: string; rows: { k: string; v: string; flag: boolean }[] }) => (
+    <g transform={`translate(${x},52)`}>
+      <rect x="0" y="0" width="140" height="150" rx="3" fill="#fffdf8" stroke="#1c1b18" strokeOpacity="0.25" />
+      {rows.map((r, i) => (
+        <g key={r.k} transform={`translate(12,${22 + i * 30})`}>
+          <text x="0" y="0" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478">{r.k}</text>
+          <rect x="0" y="6" width="116" height="14" rx="2" fill="none"
+            stroke={r.flag ? "#2f6f5e" : "#1c1b18"} strokeOpacity={r.flag ? 0.9 : 0.2}
+            strokeDasharray={r.flag ? "3 3" : undefined} />
+          <text x="6" y="16" fontFamily="Geist Mono, monospace" fontSize="9" fill={r.flag ? "#2f6f5e" : "#1c1b18"}>{r.v}</text>
+        </g>
+      ))}
+      <text x="70" y="172" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="10" fill="#1c1b18">{label}</text>
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <Form x={40} label="V1" rows={[
+        { k: "income", v: "asked", flag: false },
+        { k: "rent", v: "0", flag: false },
+        { k: "child care", v: "0", flag: false },
+        { k: "medical", v: "0", flag: false },
+      ]} />
+      <Form x={220} label="V2" rows={[
+        { k: "income", v: "asked", flag: false },
+        { k: "rent", v: "null  ask first", flag: true },
+        { k: "child care", v: "null  ask first", flag: true },
+        { k: "medical", v: "null  ask first", flag: true },
+      ]} />
+      <path d="M 186 127 L 214 127 M 206 120 L 214 127 L 206 134" fill="none" stroke="#1c1b18" strokeOpacity="0.4" strokeWidth="1.5" />
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        NOT ASKED IS NOT ZERO
+      </text>
+    </svg>
+  );
+}
+
+// Public records I left out: a permit note with the phone number removed and the 10-digit permit number kept.
+export function PublicRecordsCover() {
+  const mono = "Geist Mono, monospace";
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <rect x="60" y="40" width="280" height="180" rx="3" fill="#fffdf8" stroke="#1c1b18" strokeOpacity="0.25" />
+      <text x="80" y="66" fontFamily={mono} fontSize="9" fill="#8a8478" letterSpacing="0.14em">PERMIT NOTE</text>
+      {[200, 230, 170].map((w, i) => (
+        <line key={i} x1="80" y1={88 + i * 14} x2={80 + w} y2={88 + i * 14} stroke="#1c1b18" strokeOpacity="0.3" strokeWidth="3" />
+      ))}
+      <text x="80" y="148" fontFamily={mono} fontSize="10" fill="#1c1b18">POC:</text>
+      <rect x="112" y="138" width="132" height="14" rx="2" fill="#1c1b18" fillOpacity="0.85" />
+      <text x="178" y="148" textAnchor="middle" fontFamily={mono} fontSize="8" fill="#fffdf8">phone removed</text>
+      <text x="80" y="178" fontFamily={mono} fontSize="10" fill="#1c1b18">permit</text>
+      <rect x="126" y="166" width="94" height="17" rx="2" fill="none" stroke="#3d7a5a" strokeWidth="1.5" />
+      <text x="173" y="178" textAnchor="middle" fontFamily={mono} fontSize="10" fill="#3d7a5a">2023089357</text>
+      <text x="230" y="178" fontFamily={mono} fontSize="9" fill="#3d7a5a">kept</text>
+      <text x="200" y="285" textAnchor="middle" fontFamily={mono} fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        PUBLIC ISN&apos;T THE SAME AS SHOWN
+      </text>
+    </svg>
+  );
+}
+
+// The baseline never searched: bank multiples, first run (no transcripts) 1.00 vs 0.33, withdrawn; re-run with transcripts 1.00 vs 1.00.
+export function BaselineSearchedCover() {
+  const Pair = ({ x, label, without, struck }: { x: number; label: string; without: number; struck: boolean }) => {
+    const h = 130;
+    return (
+      <g transform={`translate(${x},70)`}>
+        <rect x="0" y={h - h * 1.0} width="34" height={h * 1.0} fill="#1c1b18" fillOpacity="0.35" />
+        <rect x="44" y={h - h * without} width="34" height={h * without}
+          fill={struck ? "none" : "#1c1b18"} fillOpacity={struck ? 0 : 0.15}
+          stroke={struck ? "#a8611b" : "none"} strokeDasharray={struck ? "3 3" : undefined} strokeWidth="1.5" />
+        <line x1="-6" x2="84" y1={h} y2={h} stroke="#1c1b18" strokeOpacity="0.3" />
+        <text x="17" y={-6} textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#1c1b18">1.00</text>
+        <text x="61" y={h - h * without - 6} textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9"
+          fill={struck ? "#a8611b" : "#1c1b18"} textDecoration={struck ? "line-through" : undefined}>
+          {without.toFixed(2)}
+        </text>
+        <text x="17" y={h + 14} textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="8" fill="#8a8478">with</text>
+        <text x="61" y={h + 14} textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="8" fill="#8a8478">without</text>
+        <text x="39" y={h + 32} textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill={struck ? "#a8611b" : "#1c1b18"}>{label}</text>
+      </g>
+    );
+  };
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <Pair x={70} label="NO TRANSCRIPTS" without={0.33} struck />
+      <Pair x={250} label="WITH TRANSCRIPTS" without={1.0} struck={false} />
+      <path d="M 176 135 L 224 135 M 216 128 L 224 135 L 216 142" fill="none" stroke="#1c1b18" strokeOpacity="0.4" strokeWidth="1.5" />
+      <text x="200" y="38" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478">bank multiples</text>
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        BASELINE SEARCHED IN 27 OF 30 RUNS
+      </text>
+    </svg>
+  );
+}
+
+// Five votes per item, one row per item. Errors stick to items: one row is wrong on all five votes.
+export function JudgeVotesCover() {
+  const rows: { label: string; wrong: number[] }[] = [
+    { label: "item a", wrong: [] },
+    { label: "item b", wrong: [] },
+    { label: "item c", wrong: [0, 1, 2, 3, 4] },
+    { label: "item d", wrong: [] },
+    { label: "item e", wrong: [3] },
+    { label: "item f", wrong: [] },
+  ];
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      {rows.map((r, i) => (
+        <g key={r.label} transform={`translate(70,${44 + i * 30})`}>
+          <text x="0" y="4" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478">{r.label}</text>
+          {Array.from({ length: 5 }, (_, v) => {
+            const bad = r.wrong.includes(v);
+            return (
+              <circle key={v} cx={80 + v * 26} cy="0" r="8"
+                fill={bad ? "#7a4fb0" : "#fffdf8"} fillOpacity={bad ? 0.9 : 1}
+                stroke={bad ? "#7a4fb0" : "#1c1b18"} strokeOpacity={bad ? 1 : 0.3} strokeWidth="1.5" />
+            );
+          })}
+        </g>
+      ))}
+      <rect x="138" y="96" width="132" height="16" rx="8" fill="none" stroke="#7a4fb0" strokeWidth="1" strokeDasharray="3 3" />
+      <text x="292" y="98" fontFamily="Geist Mono, monospace" fontSize="10" fill="#1c1b18">ICC 0.80</text>
+      <text x="292" y="112" fontFamily="Geist Mono, monospace" fontSize="9" fill="#7a4fb0">3 votes = 1.2</text>
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        WRONG TOGETHER, NOT AT RANDOM
+      </text>
+    </svg>
+  );
+}

@@ -1,0 +1,43 @@
+---
+title: "My benefits screener did the math right and never asked about rent"
+summary: "A Tennessee screener for SNAP, WIC and TennCare where Claude runs the interview and plain code does the math. Every miss in its first eval came from a question nobody asked."
+publishedAt: "2026-12-15"
+tag: "Evaluation"
+topic: "Civic"
+readMins: 4
+excerpt: "The arithmetic never failed. Every wrong answer came from a question the helper didn't ask, and the unasked fact had quietly gone in as 0."
+---
+
+## What I built
+
+SNAP, WIC and TennCare each have their own income limits, deductions and exceptions, and a wrong "you don't qualify" can stop a family from applying at all. I wanted a screener someone could just talk to, in English or Spanish, that says whether they might qualify, roughly how much SNAP would pay, and where to apply.
+
+I built it with Claude Code around one rule. Claude does the conversation, plain code does the arithmetic. The eligibility rules live in data files, 50 of them, and every number is tied to a quote from an official source. A test fails if a number stops matching its source text. Claude asks about the household, calls the screener through MCP and explains what comes back. The answer is only ever likely, possibly, unlikely, or "a caseworker needs to look at this".
+
+## How I tested it
+
+I wrote 40 made-up households. Each one is played by Claude Haiku, which knows only that household's facts and answers what it's asked. The helper is Claude Sonnet with the same interview instructions in both arms. One arm gets the screener's three tools and nothing else. The other gets web search and is told to find the official rules itself. Another Sonnet reads each conversation and records the answer the helper gave for each program.
+
+With the screener, 153 of 156 program calls were right, 98%. With web search it was 110 of 135, 81%. Web search used 2025 dollar figures for Tennessee's reported 200% limit, told single people they'd get 0 when SNAP has a 25 dollar minimum for 1 and 2 person households, and cited 32 unofficial sites. That gap was the result I expected. The screener's own misses were the part I learned from.
+
+## What went wrong
+
+The arithmetic never failed. Every miss was a question the helper didn't ask before screening. Child care, rent, medical costs and the programs a family already got were never brought up, so they went to the screener as 0.
+
+That's the bug. To code, a fact nobody asked about and a real zero look exactly the same. A family that pays rent but was never asked gets screened as a family that pays none. Two of v1's wrong calls were too pessimistic, which is the costly direction here, since a "no" is the answer that keeps people from applying.
+
+## The fix
+
+v2 made "not asked" different from "zero". Unasked facts are now null, and the result lists missing_facts, the questions that could change the answer. They only show up where they apply, so child care only comes up when there's a child under 13, and medical costs only for someone 60 or older or disabled. The interview instructions say to ask those before answering. Only the screener arm's instructions changed.
+
+v2 got 155 of 158 right, still 98%, and it addressed every program where v1 had skipped 2. 37 of 39 households had no wrong call, up from 36. Its wrong calls tilted the other way, 1 too pessimistic and 2 too optimistic.
+
+Of v2's four flagged conversations, only one was a real miss. Two were the simulated person contradicting its own fact sheet. It said they don't pay utilities when they do. One was the simulated person ending the chat mid-question. The real miss was the helper estimating SNAP without asking about rent, though it did say the estimate left housing out.
+
+Asking more costs more. A conversation went from USD 0.12 to USD 0.19. Web search cost USD 0.49 a conversation and got the SNAP amount within 5 dollars for 3 of 22 households. The screener did it for 19 of 22.
+
+## What it can't tell me
+
+v2 was tuned on the same failures it's scored on. The fix is generic, but a fresh case set would be the honest test. There's also one run per case per arm, so no variance estimate. And the answer key is the screener's own result for each true household. If a rule is modeled wrong, the key and the screener agree. The citations and unit tests are the guard against that, not the eval.
+
+The screener runs as a form in your browser through Pyodide, so nothing you enter leaves your device: [try it here](https://nathanaelhub.github.io/tn-benefits-screener/). The code, rules and eval transcripts are in the [repo](https://github.com/nathanaelhub/tn-benefits-screener), and there's a short summary on the [project page](/work/tn-benefits-screener).
