@@ -25,7 +25,7 @@ isNew: true
 - **The full GPT-2 decoder block** — pre-norm attention + MLP with residuals, built from small `forward`/`backward` layer objects; the chain rule is spelled out, never delegated to a framework
 - **The hard gradients, by hand** — backprop threaded through the row-wise softmax in attention, the head split/merge, and LayerNorm's two mean-subtraction terms (the parts that are easy to get subtly wrong)
 - **Verified before trusted** — a gradient check compares every parameter's analytic gradient to central finite differences; all agree to a max relative error of **~3e-6**, so correctness doesn't depend on training happening to work
-- **It actually trains** — Adam on tiny-shakespeare drives cross-entropy from the `ln(vocab) ≈ 4.17` baseline down to ~1.9, and sampling produces speaker headings, line breaks, and mostly-real words; the gradient check runs in CI on every push
+- **It actually trains** — Adam on tiny-shakespeare drives cross-entropy from the `ln(vocab) ≈ 4.17` baseline down to 1.698 nats per character on the validation split, and sampling produces speaker headings, line breaks, and mostly-real words; the gradient check runs in CI on every push
 
 ## What I learned
 
