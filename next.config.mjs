@@ -46,24 +46,6 @@ const nextConfig = {
   sassOptions: {
     compiler: "modern",
     silenceDeprecations: ["legacy-js-api"],
-  },
-
-  // Webpack configuration for GitHub Pages
-  webpack: (config, { buildId, dev, isServer, defaultLoaders, webpack }) => {
-    // Handle assets properly for GitHub Pages
-    if (!dev && !isServer) {
-      config.optimization.splitChunks.cacheGroups = {
-        default: false,
-        vendors: false,
-        // Create a vendors chunk
-        vendor: {
-          name: 'vendors',
-          chunks: 'all',
-          test: /node_modules/
-        }
-      }
-    }
-    return config;
   }
 };
 
