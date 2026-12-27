@@ -11,7 +11,7 @@ import {
   PTAssist, Restaurant, RustTui, Saba, WorldCup,
   TnScreener, CouncilDigest, NonprofitWorkshop, PublicInterest, OpenFinance,
   JudgeAudit, TenKDiff, Diffusion, RustBacktester,
-  NearMe, WegoOnTime, AccessCheck, PlainBench,
+  NearMe, WegoOnTime, AccessCheck, PlainBench, Farewatch,
 } from "./CoverArt";
 
 export interface CoverMeta {
@@ -68,6 +68,7 @@ export const coverMeta: Record<string, CoverMeta> = {
   "wego-on-time": { Component: WegoOnTime, tint: "#fbf0e8", accent: "#c2571a" },
   "access-check": { Component: AccessCheck, tint: "#ecf3f9", accent: "#1e6091" },
   "plain-language-bench": { Component: PlainBench, tint: "#eef0f8", accent: "#44559c" },
+  farewatch: { Component: Farewatch, tint: "#eaf2f5", accent: "#2f6f8f" },
 };
 
 const FALLBACK_ACCENT = "#d97757";
