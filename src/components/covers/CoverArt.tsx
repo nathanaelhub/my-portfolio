@@ -2506,3 +2506,37 @@ export function PlainBench() {
     </svg>
   );
 }
+
+export function Farewatch() {
+  const A = "#2f6f8f";
+  // Lowest live round-trip price per day for one real watch, BNA→JFK, Nov 25 – Dec 20 2026.
+  const prices = [
+    307, 307, 307, 307, 307, 307, 223, 223, 237, 266, 266, 307, 307, 307, 307, 307, 290, 290,
+    290, 290, 290, 290, 290, 290, 290, 290,
+  ];
+  const x = (i: number) => 44 + (i * 312) / (prices.length - 1);
+  const y = (p: number) => 220 - ((p - 200) * 150) / 130;
+  const line = prices
+    .map((p, i) => `${i === 0 ? "M" : "L"} ${x(i).toFixed(1)} ${i === 0 ? y(p) : y(prices[i - 1])} L ${x(i).toFixed(1)} ${y(p)}`)
+    .join(" ");
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <line x1="44" y1={y(250)} x2="356" y2={y(250)} stroke="#c0452f" strokeOpacity="0.7" strokeDasharray="4 4" />
+      <text x="356" y={y(250) - 6} textAnchor="end" fontFamily={MONO} fontSize="8" fill="#c0452f">
+        target $250
+      </text>
+      <line x1="44" y1="226" x2="356" y2="226" stroke="#1c1b18" strokeOpacity="0.15" />
+      <path d={line} fill="none" stroke={A} strokeWidth="2" strokeLinejoin="round" />
+      <circle cx={x(6)} cy={y(223)} r="5" fill={A} stroke="#eaf2f5" strokeWidth="2" />
+      <text x={x(6) + 10} y={y(223) + 18} fontFamily={MONO} fontSize="9" fill={A}>
+        $223 · alert sent
+      </text>
+      <text x="44" y="242" fontFamily={MONO} fontSize="8" fill="#8a8478">Nov 25</text>
+      <text x="356" y="242" textAnchor="end" fontFamily={MONO} fontSize="8" fill="#8a8478">Dec 20</text>
+      <text x="44" y={y(307) - 8} fontFamily={MONO} fontSize="8" fill="#8a8478">BNA → JFK · live price</text>
+      <text x="200" y="288" textAnchor="middle" fontFamily={MONO} fontSize="9" fill="#4f6f80" letterSpacing="0.18em">
+        WATCH · VERIFY · ALERT
+      </text>
+    </svg>
+  );
+}

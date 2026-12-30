@@ -190,7 +190,7 @@ export default async function ProjectPage({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  View on GitHub ↗
+                  {post.metadata.link.includes("github.com") ? "View on GitHub ↗" : "Open the app ↗"}
                 </a>
               )}
               {post.metadata.deck && (
