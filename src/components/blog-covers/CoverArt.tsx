@@ -762,3 +762,30 @@ export function EmptyRoutesCover() {
     </svg>
   );
 }
+
+// WeGo On Time: coverage of scheduled trips before and after the 42 lost shifts were re-scored.
+export function LostShiftsCover() {
+  const bars: { label: string; pct: number; accent?: boolean; ghost?: boolean }[] = [
+    { label: "NOV 10-DEC 10, LOST", pct: 39, ghost: true },
+    { label: "NOV 10-DEC 10, RECOVERED", pct: 61, accent: true },
+    { label: "DEC 12-29", pct: 64 },
+  ];
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      <text x="50" y="58" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        SCHEDULED TRIPS OBSERVED
+      </text>
+      {bars.map((b, i) => (
+        <g key={b.label} transform={`translate(50,${92 + i * 58})`}>
+          <text x="0" y="-8" fontFamily="Geist Mono, monospace" fontSize="9" fill={b.accent ? "#2f6f5e" : "#1c1b18"}>{b.label}</text>
+          <rect x="0" y="0" width="300" height="20" fill="#1c1b18" fillOpacity="0.06" />
+          <rect x="0" y="0" width={b.pct * 3} height="20" fill={b.accent ? "#2f6f5e" : "#1c1b18"} fillOpacity={b.ghost ? 0.25 : b.accent ? 0.9 : 0.55} />
+          <text x={b.pct * 3 + 6} y="14" fontFamily="Geist Mono, monospace" fontSize="10" fill={b.accent ? "#2f6f5e" : "#1c1b18"}>{b.pct}%</text>
+        </g>
+      ))}
+      <text x="200" y="280" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        42 SHIFTS RE-SCORED
+      </text>
+    </svg>
+  );
+}

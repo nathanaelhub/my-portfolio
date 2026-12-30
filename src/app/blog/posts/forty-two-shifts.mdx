@@ -1,0 +1,43 @@
+---
+title: "My bus tracker lost 42 shifts and the site kept updating"
+summary: "WeGo On Time measures Nashville bus punctuality from WeGo's live GPS feed. For a month, one or two shifts a day never saved their results, and the page gave no sign of it."
+publishedAt: "2026-12-30"
+tag: "Civic Data"
+topic: "Engineering"
+readMins: 4
+excerpt: "For a month my bus tracker quietly dropped one or two shifts a day. The raw GPS was still there, so I could put it back, but only with the right timetable for each day."
+---
+
+## What I built
+
+WeGo On Time asks a simple question. Are Nashville's buses on time? WeGo publishes a live GPS feed of every bus, and a collector reads it every 30 seconds. It works out when each bus left each timepoint and compares that with the published schedule. On time means no more than 1 minute early and no more than 5 minutes late.
+
+I built it with Claude Code. It runs on GitHub Actions in four shifts of about 5¼ hours a day. Each shift collects positions, scores them, commits that day's departures to the repo as a compressed file, and redeploys the site.
+
+## What went wrong
+
+Two shifts can touch the same day. A shift that starts in the evening and one that starts after midnight can both write to the same day's file. When the second one went to save, main had already moved on, so it ran git pull --rebase. Git can't merge two edits to a gzip file. The rebase stopped on a conflict and that shift's events were never committed.
+
+The run was marked failed. But the next steps were set to run no matter what, so the site still built and deployed. The page kept updating, and the next shift's deploy quietly left the lost one out.
+
+Between November 10 and December 10, 42 shifts recorded positions and lost their results this way. In that month, GitHub shows 48 failed runs and 71 successful ones. Some of those failures were Pages deploy flakes, so a red run didn't by itself mean lost data.
+
+## The fix
+
+The fix landed on December 10. Now when a push is rejected, the job resets to the latest main and scores its shift again on top of it. Scoring merges into the day files, and the first observation of each trip and stop wins, so running it twice never counts a departure twice. A queued shift also used to start from the commit it was queued at. It now checks out the branch tip.
+
+It was tested with two simulated shifts writing one day file, and both kept their rows. Every run checked from December 13 to 19 saved its data.
+
+## Putting the data back
+
+Each shift keeps its raw positions as a workflow artifact for 30 days. The earliest lost shifts were close to expiring, so all 42 were downloaded before they went.
+
+Scoring them again needed more than the positions. Trip ids and stop times come from WeGo's static schedule, and that changes. The repo had recorded a hash of each version as it went, but not the files. The Mobility Database keeps an archive of WeGo's feed, and its copies matched the recorded hashes exactly. 6 shifts were scored against the version from November 9 and 36 against the one from November 17. One shift ran the morning the schedule changed again. Its trips were found in both versions with identical stop times, so the answer was the same either way.
+
+That added 62,409 departures across 30 day files, with no duplicate rows. Coverage for those days went from 39% to 61% of scheduled trips. The days after the fix, December 12 to 29, sit at 64%.
+
+## What it still can't do
+
+Coverage still isn't 100%. GitHub starts scheduled runs late under load, sometimes by hours, and the README says gaps like that show up as lower coverage, not as wrong numbers. The findings section is still empty on purpose. It'll be written once there are enough days for the percentages to settle.
+
+The repo is at https://github.com/nathanaelhub/wego-on-time and the live site is at https://nathanaelhub.github.io/wego-on-time/. The project page is [here](/work/wego-on-time).
