@@ -1,5 +1,6 @@
 import { MDXRemote, MDXRemoteProps } from "next-mdx-remote/rsc";
 import React, { ReactNode } from "react";
+import remarkGfm from "remark-gfm";
 import { slugify as transliterate } from "transliteration";
 
 import {
@@ -37,6 +38,7 @@ import {
   MedicareMarkup,
   MedicareCostVsQuality,
 } from "@/components/charts/MedicareCharts";
+import { proseStyles } from "@/components/reading/Prose";
 
 /**
  * MDX renderer for long-form pages (blog posts + project case studies).
@@ -133,6 +135,16 @@ function createImage({ alt, src, ...rest }: { alt?: string; src: string } & Reco
   );
 }
 
+// Wide tables scroll inside this wrapper, so the page never scrolls sideways.
+// It takes focus so keyboard users can scroll it too.
+function ProseTable(props: React.TableHTMLAttributes<HTMLTableElement>) {
+  return (
+    <div className={proseStyles.tableScroll} role="region" aria-label="Table" tabIndex={0}>
+      <table {...props} />
+    </div>
+  );
+}
+
 const components = {
   // Headings — plain semantic tags with slug ids so TOC/anchor links work.
   h1: createHeading("h1") as never,
@@ -146,6 +158,7 @@ const components = {
   code: InlineCode as never,
   pre: createCodeBlock as never,
   img: createImage as never,
+  table: ProseTable as never,
   // Once UI primitives still callable from MDX as named components.
   Heading,
   HeadingLink,
@@ -183,5 +196,24 @@ type CustomMDXProps = MDXRemoteProps & {
 };
 
 export function CustomMDX(props: CustomMDXProps) {
-  return <MDXRemote {...props} components={{ ...components, ...(props.components || {}) }} />;
+  const { options, ...rest } = props;
+  const mdxOptions = options?.mdxOptions;
+  return (
+    <MDXRemote
+      {...rest}
+      options={{
+        ...options,
+        mdxOptions: {
+          ...mdxOptions,
+          // GitHub-style tables. singleTilde is off so "~90 minutes ... ~22%"
+          // stays as written instead of turning into strikethrough.
+          remarkPlugins: [
+            [remarkGfm, { singleTilde: false }],
+            ...(mdxOptions?.remarkPlugins ?? []),
+          ],
+        },
+      }}
+      components={{ ...components, ...(props.components || {}) }}
+    />
+  );
 }
