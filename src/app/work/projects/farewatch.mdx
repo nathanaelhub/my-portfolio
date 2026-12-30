@@ -1,0 +1,62 @@
+---
+title: "farewatch"
+publishedAt: "2026-11-23"
+summary: "Watch a trip and get an email when it's a good time to buy. Free cached prices screen every watch, plain rules decide, and one paid live search confirms the price before anything is sent. Live on Vercel with public sign-up; its first real alert caught a $223 fare under a $250 target."
+team:
+  - name: "Nathanael Johnson"
+    role: "Full-Stack Engineer"
+    avatar: "/images/avatar.jpg"
+    linkedIn: "https://www.linkedin.com/in/nathanaeljdjohnson/"
+link: "https://farewatch-app.vercel.app"
+tag: "Web App / Live"
+tier: "production"
+domains: ["Tools"]
+year: 2026
+metric: "First real alert: $223 vs a $250 target, emailed 9 min after the check"
+isNew: true
+---
+
+## The brief
+
+Flight prices move every day, and most price trackers either email too often or alert on a
+fare that's already gone. The design rule: **never send an alert you haven't just confirmed.**
+Cheap data decides what is worth checking; a paid live search confirms it; only then does an
+email go out, with the price and the time it was checked.
+
+## The build
+
+- **Watches**: a route (several airports allowed), a date window, a trip length, a stop limit
+  and a target price. Up to 3 active per account, private to their owner through Postgres
+  row-level security.
+- **Screen, decide, verify**: free cached prices are checked daily for every watch; pure,
+  unit-tested rules flag a candidate (under target, a new low, a sharp drop); one live
+  Google Flights search through SearchApi confirms it. A daily search budget is a hard stop, and
+  two watches on the same trip share one search.
+- **Alerts that respect people**: email through Resend from a verified domain, quiet hours in
+  the user's own time zone, and an alert older than 12 hours is dropped, not sent late.
+- **A price-history screen** per watch: chart, keyboard readout, table view, dark mode.
+- **Accounts**: public sign-up, confirmation and password-reset links that work on any device
+  and only once.
+- **Schedules**: Vercel runs the daily cached and live checks; Supabase's pg_cron calls the
+  hourly send job, because Vercel's free plan only allows daily runs.
+
+## What it did on its own
+
+One real watch (Nashville to New York, January) ran unattended for four weeks. The live price sat
+at $307, dropped to **$223 on Dec 1**, and the alert email arrived 9 minutes after the live
+check. Every scheduled email run succeeded. When the trial search credits ran out on Dec 20,
+the failures were counted, no alerts were made, and the free daily check kept recording prices,
+which is what the tests said would happen.
+
+## What I learned
+
+I measured the free cached source before relying on it: across 12 routes and 5 months, the
+busiest routes were well covered, but every Nashville route was almost empty. So the paid live
+search had to carry more of the checking than the design assumed, which made the daily budget
+and shared searches matter more than any clever prediction. I left buy-or-wait predictions out
+until a backtest shows one beats buying now.
+
+## Stack
+
+Next.js 16 (App Router, TypeScript strict), Tailwind CSS 4, Supabase (Postgres, auth, row-level
+security, pg_cron), Travelpayouts and SearchApi for prices, Resend for email, Vitest, Vercel.
