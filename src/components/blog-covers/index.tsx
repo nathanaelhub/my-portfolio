@@ -20,6 +20,7 @@ import {
   BaselineSearchedCover,
   JudgeVotesCover,
   ThreeIdsCover,
+  EmptyRoutesCover,
 } from "./CoverArt";
 
 export interface BlogCoverMeta {
@@ -45,6 +46,7 @@ export const blogCoverMeta: Record<string, BlogCoverMeta> = {
   "not-asked-is-not-zero": { Component: NotAskedCover, tint: "#eef4f1", accent: "#2f6f5e" },
   "public-records-i-left-out": { Component: PublicRecordsCover, tint: "#eff5f0", accent: "#3d7a5a" },
   "the-baseline-never-searched": { Component: BaselineSearchedCover, tint: "#f8f1e6", accent: "#a8611b" },
+  "the-free-data-was-empty": { Component: EmptyRoutesCover, tint: "#eaf2f5", accent: "#2f6f8f" },
   "when-the-judge-was-right": { Component: JudgeVotesCover, tint: "#f4f0f8", accent: "#7a4fb0" },
 };
 

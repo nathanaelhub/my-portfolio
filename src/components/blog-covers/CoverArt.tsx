@@ -728,3 +728,37 @@ export function JudgeVotesCover() {
     </svg>
   );
 }
+
+// Cached-price coverage: dates with a price per month (Dec, Jan, Feb, Mar, May). Dot area follows the count.
+export function EmptyRoutesCover() {
+  const rows: { label: string; n: number[]; home?: boolean }[] = [
+    { label: "JFK-LHR", n: [29, 17, 9, 2, 2] },
+    { label: "JFK-LAX", n: [26, 10, 5, 3, 2] },
+    { label: "BNA-JFK", n: [8, 0, 1, 0, 0], home: true },
+    { label: "BNA-LAX", n: [1, 0, 1, 0, 0], home: true },
+    { label: "BNA-ORD", n: [0, 0, 0, 0, 0], home: true },
+  ];
+  const months = ["DEC", "JAN", "FEB", "MAR", "MAY"];
+  return (
+    <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
+      {months.map((m, i) => (
+        <text key={m} x={150 + i * 46} y="50" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478">{m}</text>
+      ))}
+      {rows.map((r, j) => (
+        <g key={r.label} transform={`translate(0,${80 + j * 36})`}>
+          <text x="58" y="3" fontFamily="Geist Mono, monospace" fontSize="10" fill={r.home ? "#2f6f8f" : "#1c1b18"}>{r.label}</text>
+          {r.n.map((n, i) =>
+            n > 0 ? (
+              <circle key={months[i]} cx={150 + i * 46} cy="0" r={Math.sqrt(n) * 3} fill="#2f6f8f" fillOpacity="0.85" />
+            ) : (
+              <circle key={months[i]} cx={150 + i * 46} cy="0" r="4" fill="none" stroke="#1c1b18" strokeOpacity="0.3" strokeDasharray="2 2" />
+            ),
+          )}
+        </g>
+      ))}
+      <text x="200" y="285" textAnchor="middle" fontFamily="Geist Mono, monospace" fontSize="9" fill="#8a8478" letterSpacing="0.18em">
+        DATES WITH A FREE PRICE
+      </text>
+    </svg>
+  );
+}
