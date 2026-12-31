@@ -10,7 +10,7 @@ excerpt: "For a month my bus tracker quietly dropped one or two shifts a day. Th
 
 ## What I built
 
-WeGo On Time asks a simple question. Are Nashville's buses on time? WeGo publishes a live GPS feed of every bus, and a collector reads it every 30 seconds. It works out when each bus left each timepoint and compares that with the published schedule. On time means no more than 1 minute early and no more than 5 minutes late.
+WeGo On Time asks a simple question. Are Nashville's buses on time? WeGo publishes a live GPS feed of every bus, and a collector reads it every 30 seconds. It works out when each bus left each timepoint and compares that with the published schedule. On time is WeGo's own definition, from 59 seconds early to 5 minutes 59 seconds late.
 
 I built it with Claude Code. It runs on GitHub Actions in four shifts of about 5¼ hours a day. Each shift collects positions, scores them, commits that day's departures to the repo as a compressed file, and redeploys the site.
 
