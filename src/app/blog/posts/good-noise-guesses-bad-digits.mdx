@@ -1,0 +1,49 @@
+---
+title: "My diffusion model guessed the noise well and drew blobs"
+summary: "I wrote a diffusion model in NumPy and trained it on MNIST. Its first version had a low error on the noise it predicted and still drew shapeless blobs. Here's the division that caused it."
+publishedAt: "2026-12-15"
+tag: "ML Foundations"
+topic: "Engineering"
+readMins: 4
+excerpt: "The model's noise predictions had an error of 0.03. Its digits were blobs. The problem turned out to be one division by 0.08."
+---
+
+## What I built
+
+After a GPT and a small network by hand, I wanted to try generation. So I built a denoising diffusion model in plain NumPy and trained it on MNIST on my laptop. No autograd and no deep-learning framework. Every layer has a hand-written backward pass, and every gradient is checked against finite differences before anything trains. I built it with Claude Code.
+
+A diffusion model learns to undo noise. You take a real digit, bury it in noise at some step t of a 1000-step schedule, and train a network to say what the noise was. To draw a new digit you start from pure noise and walk it back one step at a time.
+
+The usual choice is to have the network predict the noise itself, called ε. That's what my first full model did, a 4.1M-parameter MLP trained for 30,000 steps.
+
+## What went wrong
+
+It drew shapeless blobs. Asking it for a 3 or a 7 barely changed them. With guidance turned up, a separate MNIST classifier could name the digit I'd asked for only 24% of the time.
+
+Looking at more samples wasn't going to say why. So I tested the model directly. I took real test digits, noised them to a known step, and asked the model what the clean digit was.
+
+At t = 950 its noise predictions were good, with an error (MSE) of 0.03. Its estimate of the clean digit had an error of 0.81. Just predicting the average digit every time scores 0.26. The model was worse than a blank guess at the exact moment it needed to be good.
+
+## Why a good noise guess gave a bad digit
+
+The network predicts noise, but the sampler needs the clean image. Getting one from the other means dividing by √ᾱ, a number that shrinks toward zero as the noise grows. At t = 950 it's about 0.08. Dividing by 0.08 multiplies the error about 170×.
+
+That small error on the noise became a large error on the digit. And t = 950 is roughly where a digit's overall shape gets decided. Everything after that only refines a blob.
+
+The fix was to change what the network predicts. With v-prediction, the network's target is a mix of the noise and the clean image, and the clean image comes back as x₀ = √ᾱ·x_t − √(1−ᾱ)·v. There's no division anywhere. Comparing the two after 3,000 training steps each, the clean-digit error at t = 950 fell from 1.14 to 0.28. Retrained in full, the classifier's accuracy on the asked-for digit at guidance 3 went from 24% to 99%.
+
+So the lesson I took from it: a low loss on the thing you predict says nothing about the thing you actually use. I only found this one by measuring the quantity the sampler uses, at the noise level that matters.
+
+## What came next
+
+The v-prediction MLP still had a smaller problem. Its digits were clean halfway through sampling and picked up speckle in the last, lowest-noise steps. Stopping at t = 400 and returning the model's estimate there cut the Fréchet distance (lower is better) from 126.0 to 110.4. That's a workaround for a weak denoiser, not a fix, and I say so in the README.
+
+The real fix was a better network. A small convolutional U-Net, 152k parameters, trained for 88 minutes on an 8 GB MacBook, had a lower clean-digit error than the MLP at every noise level. It didn't need the early stop, and its unguided conditional samples scored 42.5 against the MLP's 177.2.
+
+## What it can't tell you
+
+There's no Inception network here, so the scores come from a small MNIST classifier I also wrote by hand. That makes them comparable inside this project and nowhere else. Two different slices of 2,000 real test images score 15.6 and 34.5, so gaps under about 20 points need care.
+
+I also got the scale wrong once. An earlier README called the training images' score of 78.6 the floor. It wasn't. The classifier had been trained on those images, so held-out test images are the right reference. The U-Net's samples later scored below 78.6, which looked like beating real data until I fixed the reference, and a nearest-neighbour check showed it wasn't copying training digits.
+
+The code, every result file and the sample grids are in the [repo](https://github.com/nathanaelhub/diffusion-numpy), and there's a short summary on the [project page](/work/diffusion-numpy).

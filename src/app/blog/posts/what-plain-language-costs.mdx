@@ -1,0 +1,45 @@
+---
+title: "What a plain-language rewrite quietly drops"
+summary: "I had Claude rewrite 18 real federal notices in plain language and checked every deadline, amount and condition a reader needs. Plain enough is cheap. Plainer is not."
+publishedAt: "2026-12-11"
+tag: "Evaluation"
+topic: "Analysis"
+readMins: 4
+excerpt: "Asking for grade 4 instead of grade 6 made the letters a little easier to read and cost the reader a fact in 93% of them."
+---
+
+## Why I measured this
+
+Nonprofits rewrite government letters for the people they serve. An IRS notice or a Medicare letter goes from dense to readable, and the reading-level score goes down. The trouble is that a reading-level score rewards cutting. A rewrite can score beautifully and still drop the one line that says you have 60 days to respond.
+
+Earlier work in my portfolio had already shown that AI judges catch a changed number but miss a dropped condition. So I wanted to know what plain language actually costs, fact by fact, and whether a tool could check a rewrite before anyone sends it.
+
+## What I built
+
+I collected 18 real federal notices from the IRS, Medicare and the VA. For each one I listed every fact the reader needs: deadlines, amounts, rights, conditions and contacts. Claude drafted those lists, code checked every quote against the letter, and they were reviewed and frozen before a single rewrite was made. A test fails if one of them changes.
+
+Then Claude rewrote each notice 8 ways, with different models, target grades and prompts. A judge model went through every rewrite and marked each critical fact as kept, changed or missing.
+
+I didn't trust the judge on its own word. 73 known losses were planted in hand-aligned rewrites, with labels known by construction, and the passing bar was set before the test.
+
+## What I found
+
+At grade 6, Sonnet's rewrites kept 96.2% of critical facts. That's the "plain enough" setting, and it's cheap.
+
+Asking for grade 4 is where it breaks. It cost 6.0 points more, with a 95% range of 2.1 to 10.1, and 93% of grade-4 rewrites lost at least one critical fact. Asking for grade 8 changed nothing at all. The rewrites landed at grade 5.4 anyway.
+
+Everything else I tried was smaller than the noise. The same setup run twice differed by 4.6 points per letter on average. A "keep everything" prompt and my rewrite tool both pointed the right way, but I can't honestly tell them apart from chance. Haiku, Sonnet and Opus couldn't be told apart either.
+
+## What the checker can't see
+
+The judge caught all 9 planted deletions and all 5 changed values. Its weak spot was a "must" that became a "may". It caught 6 of 9 of those, the one type under the bar I set before the test.
+
+The real rewrites were humbler still. On unedited rewrites, the judge agreed with only 1 of 5 subtle changes found by hand. My favourite example is CP12, where the reader's 60-day right to reverse a change lost the words "in writing". The sentence still reads fine. The right is now easier to lose.
+
+So the retention figures are an upper bound. Real readers probably keep less than the table says. A person's check of 40 blinded items is still pending, and until it's in, the honest claim is the planted-error one.
+
+## What I'd tell a nonprofit
+
+Grade 6 is a reasonable target. Pushing below it costs facts faster than it buys readability. And don't trust a reading-level score, or an AI judge, to tell you nothing was lost. The tool I built reports every item as kept, changed or missing, and it never says "nothing lost", because its own checks are measured and they aren't perfect.
+
+The whole run cost USD 25.58 on a Claude plan login. The code, the corpus and every call are in the [repo](https://github.com/nathanaelhub/plain-language-bench), the results are on the [results site](https://nathanaelhub.github.io/plain-language-bench/), and there's a short summary on the [project page](/work/plain-language-bench).

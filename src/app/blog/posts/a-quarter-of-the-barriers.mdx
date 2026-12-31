@@ -1,0 +1,49 @@
+---
+title: "An accessibility checker found a quarter of the barriers"
+summary: "access-check turns automated accessibility findings into plain language for small nonprofits. Measured against W3C's own reports, the automated part found 26% of the documented barriers, so the report says so."
+publishedAt: "2026-12-15"
+tag: "Accessibility"
+topic: "Civic"
+readMins: 3
+excerpt: "A clean automated scan sounds like good news. On W3C's own demo site it would have missed every keyboard, focus and heading problem on the page."
+---
+
+## The problem
+
+A small nonprofit's website is usually kept up by a volunteer or a staff member in WordPress, Squarespace or Wix. Automated accessibility checkers report problems in developer language, like "Ensures ARIA input fields have an accessible name" followed by a CSS selector. That person rarely has a developer to ask.
+
+So I built access-check with Claude Code. It runs axe-core, the standard automated checker, on a site's main pages in a real browser. Claude explains each finding in plain words: who it affects, which element on which page, and what to change. Code checks every explanation before it's used.
+
+## Measuring the checker first
+
+I also wanted to know what axe actually catches. A plain-language report on top of a checker that misses most problems would just be a friendlier way to be wrong.
+
+W3C has a Before and After Demonstration site. It has four deliberately inaccessible pages, and W3C published an evaluation report for each one that rates every WCAG 2.0 success criterion. That's a real answer key, written by the people who write the standard.
+
+Against those reports, axe-core 4.14.0 with its Level A and AA rules found this:
+
+| | |
+|---|---|
+| Level A/AA failures W3C documented on the 4 pages | 77 |
+| Flagged by axe as certain | 18 (23%) |
+| Flagged as certain or "needs review" | 20 (26%) |
+| Kinds of barrier found at least once | 6 of 20 |
+| False alarms on the 4 repaired pages, certain | 0 |
+
+What it found, it found well. Every missing image description, low-contrast text, unnamed link, missing page language and unlabelled control. And it raised no certain false alarms on the repaired pages.
+
+What it missed was a whole category. None of the keyboard-only problems. No invisible focus, no missing skip links, no undescriptive page titles. No fake headings, color-only cues, images of text or pop-ups that change the page on their own.
+
+## What that changed in the report
+
+A clean or short list of problems reads like a grade. On this site it would have been a grade on about a quarter of the test.
+
+So the report calls itself a starting point, not an audit. The nine kinds of barrier axe missed became a "check these by hand" list at the end, each with a one-minute test from W3C's Easy Checks. The whole list takes about ten minutes. It's written once, from the criteria axe missed in this eval, so it doesn't depend on Claude at all.
+
+The explanations got the same treatment. On 40 findings from three demo sites built with deliberate problems, all 40 passed the code checks on the first try, at about a cent each. The review that read all 40 against the markup found the accessibility advice right in every one. It also found about 8 exact site-builder menu paths nobody could verify, one suggested color whose contrast nobody checked, and blinking text overstated as an epilepsy risk. Code now rejects menu paths and color codes, the prompt rules out medical claims, and a second run had none of them.
+
+## What it still can't do
+
+Automated checks can't judge whether alt text is good, only whether it's there. They can't tell whether a page makes sense with a screen reader. Pages behind a login, inside a donation platform's embedded form, or only reachable through search aren't checked. And the explanation review covered those 40 findings only. Real sites will produce rules not seen there. The code checks still apply to those, the review doesn't.
+
+The only report I've published is for W3C's demo site, which exists to be evaluated. Reports on a real organization's site are theirs to share. There's a [sample report](https://nathanaelhub.github.io/access-check/w3c-bad-before.html) on that demo, the code and evals are in the [repo](https://github.com/nathanaelhub/access-check), and there's a short summary on the [project page](/work/access-check).

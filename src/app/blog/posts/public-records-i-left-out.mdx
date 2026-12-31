@@ -1,0 +1,43 @@
+---
+title: "The public records I chose not to show"
+summary: "Nashville Near Me puts the rezonings, zoning appeals and permits around an address on one page. This post is about what it leaves out of those public records, and a filter that first took out too much."
+publishedAt: "2026-12-15"
+tag: "Civic Data"
+topic: "Ethics"
+readMins: 3
+excerpt: "Contractors write their phone numbers into public permit notes. They're public records. That doesn't mean my page should repeat them."
+---
+
+## The situation
+
+Most people in Nashville learn about a rezoning from a sign in a yard, a week before the hearing. The records are all public, but they're spread across Metro Planning's Development Tracker, the Board of Zoning Appeals and Metro Codes, each with its own map.
+
+I built Nashville Near Me with Claude Code to put them on one page. You type an address and see the planning cases, zoning appeals and building permits within a quarter, half or whole mile, with upcoming hearings at the top. It's a static page with no server. It asks Metro's public map service directly from your browser, so no one stores what you search. And there's no AI-written text on it. The descriptions are Metro's own words.
+
+Getting the data turned out to be the easy part. Deciding what not to show took more care.
+
+## Public isn't the same as worth repeating
+
+A page that shows what's happening near an address doesn't need to know who owns the property or who filed the appeal. A page that showed those names would be a handy way to look up people by street. So the page never asks for them. Each query names the exact fields it wants, never owner, appellant or contact names, and a test fails if a field looks like one of those or if a query asks for everything.
+
+Then there's the free text. Contractors write "POC: name, phone" into the public description field of a permit. Those notes are public records. There's still no reason for my page to republish them, so phone numbers and email addresses in them are removed before anything is shown.
+
+## The filter that took too much
+
+The first version of that phone filter also blanked permit numbers. A permit number is a bare run of 10 digits, and to a loose pattern that looks just like a phone number with its area code. So a note ending in "permit 2023089357" lost the one number a reader might want to look up.
+
+The fix was to require a separator. A phone number now has to look like one, with a dash, a dot, a space or parentheses between its parts. A bare 10-digit number is left alone. There's a test for both sides of that line now: a note where two phone numbers and an email get removed, and a note with square footage and a permit number where nothing changes.
+
+It's a small bug, but it's the kind I expect to come back. Redaction is a guess about what a piece of text is. Every pattern that catches more also breaks more, and the only way I found to know which way it's leaning is a test with real-looking notes on both sides.
+
+## What it still leaves in
+
+The filter removes phone numbers and email addresses. It doesn't remove names. In the test case, "POC:" and the contact's name stay, and only the number is replaced. A name typed into a free-text note doesn't have a shape the pattern can find.
+
+The other thing that looked wrong at first was an empty section. About 50 zoning appeals were heard or scheduled countywide in the last year, so most addresses show none. The query was checked against a known case's location. That's the data, not a bug.
+
+## Limits and links
+
+It only covers what Metro publishes in these four layers. Short-term rental permits, right-of-way work, historic commission permits and demolitions without a permit aren't included, and distances are straight-line from the parcel's center point. When a planning case became a council bill, it links to that bill's fact-checked page on my Nashville Council Digest.
+
+The [live site](https://nathanaelhub.github.io/nashville-near-me/) has a [mirror on Vercel](https://nashville-near-me.vercel.app), the code and tests are in the [repo](https://github.com/nathanaelhub/nashville-near-me), and there's a short summary on the [project page](/work/nashville-near-me). If you spot personal information that should have been removed, the repo's security note asks you to open an issue.

@@ -1,0 +1,47 @@
+---
+title: "I tuned a trading rule honestly and buy-and-hold still won"
+summary: "rust-backtester is a daily backtester in Rust built so its numbers can be trusted. This post is about what happened when tuned parameters had to trade a year they hadn't seen."
+publishedAt: "2026-12-15"
+tag: "Backtesting"
+topic: "Statistics"
+readMins: 4
+excerpt: "In-sample, the tuned rule looked good on all five ETFs. The next year about 40% of that Sharpe ratio was gone, and holding grew more every time."
+---
+
+## Why another backtester
+
+Most backtests flatter the strategy. Orders fill on the same day the signal fires, trading is free, and the parameters are picked by looking at the whole history. Each of those makes a rule look better than it would have been.
+
+So I built one in Rust with Claude Code where those mistakes are hard to make. A strategy only sees bars up to today's close, and its order fills at the next open. Every fill pays 1 bp commission and 2 bp slippage. Dividends are paid in cash on the ex-date to the shares held the night before.
+
+## Checking the engine first
+
+Before trusting a strategy result, the engine itself had to be right. A verify command runs buy-and-hold with no costs and compares it with Yahoo's adjusted close, which is computed independently. Over 33.7 years of SPY the two agree to within 0.003% a year, and the other four ETFs come out closer than that.
+
+TLT shows why the dividends matter. On price alone it lost 3% in 24 years. With its coupons it more than doubled.
+
+Look-ahead has its own test. It scrambles every bar after day k and checks that nothing up to day k changes. A version of the engine that fills on the signal's own day fails three tests.
+
+## The fair test
+
+The textbook trend rule is the 50/200-day moving-average crossover: be in the market while the 50-day average is above the 200-day. On SPY from 1993 to 2026 it had a better Sharpe ratio than holding, 0.75 against 0.65, and a much smaller worst drawdown. That looks like a win. But 50/200 is itself a hindsight choice. It's the textbook rule because it looked good historically.
+
+The fairer test is walk-forward. Tune on five years by picking the best Sharpe out of 21 fast/slow pairs, trade that choice for the next year, roll forward a year, and repeat. Then chain together only the years the parameters hadn't seen.
+
+## What happened out of sample
+
+Tuning overstated on all five ETFs. On SPY the chosen parameters had an in-sample Sharpe of 0.92 and delivered 0.62 the following year. On TLT it went from 0.59 to 0.20. On average about 40% of it didn't carry over.
+
+And walk-forward never beat holding on return. Buy-and-hold grew more on every ETF, ×9.03 against ×6.57 on SPY and ×18.22 against ×5.33 on QQQ. I also took the single best rule over all history and deflated its result for the 21 variants tried. Its probability of beating holding was at most 0.26, on QQQ, and 0.03 on SPY.
+
+What trend-following did deliver was smaller drawdowns. Every walk-forward run had a smaller maximum drawdown than holding, −32.0% against −55.2% on SPY, where it sat in cash through 2001, 2002 and 2008. Whether that's worth the lost growth is a preference, not a finding.
+
+The smallest result says the most. Costs barely matter at this speed: removing them changes the 50/200 Sharpe by at most 0.01. But with costs, SPY's 2020 window chose 20/250 instead of 20/50, a near-tie that flipped. That one year moved the whole out-of-sample Sharpe from 0.75 to 0.62. Selection is fragile.
+
+## What it can't tell you
+
+Cash earns nothing in these runs. The strategies sit in cash 26 to 52% of the time and get no interest on it, which understates them, most in years with high rates. It trades one instrument at a time, long or flat, on daily bars. And the five ETFs were picked today, so they're all survivors.
+
+None of this is investment advice. It's a measure of how much a backtest can flatter a rule, and every number above comes from the result files the tool wrote.
+
+The code, the tests and those result files are in the [repo](https://github.com/nathanaelhub/rust-backtester), and there's a short summary on the [project page](/work/rust-backtester).

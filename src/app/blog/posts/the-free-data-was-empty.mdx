@@ -1,0 +1,53 @@
+---
+title: "The free flight data was empty where I live"
+summary: "farewatch emails you when a flight price is worth buying. I designed it around free cached prices, then measured them and found almost nothing for Nashville."
+publishedAt: "2026-12-30"
+tag: "Data Engineering"
+topic: "Engineering"
+readMins: 4
+excerpt: "The plan was to let free prices do most of the watching. Then the count came back for flights out of Nashville, and it was mostly zeros."
+---
+
+## What I wanted
+
+I wanted to name a trip and a price, and get one email when the fare drops to it. The email shouldn't be about a fare that's already gone.
+
+So farewatch started from one rule. It never sends an alert it hasn't just confirmed. That needs a live search, and live searches cost money. The plan was to let free data do most of the work. Cached prices would screen every watch, plain rules would pick out the interesting ones, and a paid search would run only to confirm a price before the email went out.
+
+I built it with Claude Code, and on paper the plan was cheap.
+
+## Counting before trusting
+
+The free source is the Travelpayouts API. It only knows prices that other people recently searched for. That sounds like a detail until you ask which routes people search for.
+
+On November 16 I had the coverage measured for 12 routes over 5 months. The number that matters is how many departure dates in a month had any price at all.
+
+New York to London had 29 dates with a price in December and 17 in January. New York to Los Angeles had 26 and 10. The busy routes were fine for the coming month and thinned out after that.
+
+Nashville to New York had 8 in December, 0 in January and 1 in February. Nashville to Los Angeles had 1, 0 and 1. Chicago, Orlando, Denver and London from Nashville had 0 in every month. I live in Nashville, so the plan failed on the trips I'd actually watch.
+
+It was one sample on one day. It was still enough to see that the free source couldn't screen most watches on its own.
+
+## What changed
+
+The live search went from a final check to the main source. Each active watch now gets one live pass a day, 3 trips from its date window, rotating so the whole window gets covered over time. If there's a cheap cached price, that trip gets checked first.
+
+That makes cost the thing to design around. There's a daily search budget that's a hard stop, 9 searches in production. Two people watching the same trip share one search. Each account gets 3 active watches.
+
+The rule about confirming got stricter too. An alert is only emailed while its live check is under 12 hours old. The first time I tried to send a real one, nothing arrived. The price was 14 hours old, so the app had dropped it, which was correct.
+
+## Four weeks alone
+
+I left one real watch running, Nashville to New York in January with a 250 dollar target. The live price sat at 307 dollars. On December 1 the check found 223, and the email was in my inbox 9 minutes later.
+
+Then on December 20 the trial search credits ran out. The failed searches were counted, no alerts were made, and the free check kept recording the prices it could find. That's what the unit tests said would happen, but I'd only seen it in tests until then.
+
+## Where it stands
+
+Alerts are paused. Every alert needs a live check, and live checks are off until I add search credits. The app says so on its front page. You can still make an account and save a watch, and it will record cached prices when there are any.
+
+One watch and one alert is also a small test. It shows the whole path works once. It doesn't show how it holds up with more than one active watch in production, because that hasn't happened yet.
+
+It doesn't tell you whether to buy now or wait, either. A prediction goes in only if a backtest shows it beats buying now, and I haven't run one.
+
+The app is at [farewatch-app.vercel.app](https://farewatch-app.vercel.app), and there's a short summary with the price chart on the [project page](/work/farewatch).

@@ -1,0 +1,45 @@
+---
+title: "Why my 10-K diff ships with its error rate"
+summary: "10k-diff compares a company's annual report with last year's, paragraph by paragraph. This post is about the matching errors that wouldn't go away, and why they're written down instead of tuned out."
+publishedAt: "2026-12-15"
+tag: "Finance / NLP"
+topic: "Engineering"
+readMins: 4
+excerpt: "Every rule I tried against the bad matches also threw out good ones. So the matcher stayed as it was, and the README says how often it's wrong."
+---
+
+## The problem
+
+A company's 10-K is long, and the year-over-year edits are where the news is. In Apple's FY2025 report, the line saying "Substantially all" of its manufacturing is done by outsourcing partners now begins "A significant majority". That's a few words in a document of hundreds of paragraphs. Nobody reading two filings side by side is going to catch it.
+
+So I built 10k-diff with Claude Code. It pulls a company's latest 10-K and the one before from EDGAR, flattens the HTML into paragraphs, splits them into Items, and reports what was added, removed or reworded, with the changed words marked.
+
+## Matching is the hard part
+
+Lining up paragraphs by position doesn't work. Companies reorder risk factors, merge two into one, or split one out. So paragraphs are matched by content.
+
+Identical text is unchanged. Text that's identical once the numbers are masked is "figures updated", which mostly means the year rolled forward, and it stays out of the main report. Otherwise the most similar pairs are called reworded, down to a word-level similarity of 0.45. Below 0.6 the two also have to open the same way.
+
+Those thresholds were tuned on Apple and then checked on NVIDIA, JPMorgan Chase and Coca-Cola, whose filings are formatted differently.
+
+## What the check found
+
+The matches were checked by hand against both filings. All 45 borderline rewordings, the ones scoring between 0.45 and 0.60, were looked at, and 41 were right (91%). A random 20 of the 157 in the next band up, 0.60 to 0.75, came out 18 right (90%). And 12 phrases from Apple's added and removed risk-factor paragraphs were searched in both filings. All 12 held up, though one "removed" phrase still appears once in the new filing, in MD&A rather than Item 1A.
+
+The wrong pairs are the interesting part. NVIDIA's Gaming revenue paragraph got paired with Professional Visualization. Apple's iPad paragraph got paired with Greater China. A JPMorgan paragraph about a CFTC order got paired with one about an OCC order.
+
+They share a cause. MD&A is full of templated sentences like "X net sales decreased during 2025 compared to 2024 primarily due to ...". Swap the segment name and the sentence is nearly the same. To a similarity score, Gaming and Professional Visualization look like this year and last year of one paragraph.
+
+## Why I didn't fix it
+
+I tried. One rule required the first content words of a pair to overlap. Another applied the opening check to more pairs. Each one either let the bad pairs through or also rejected correct pairs in the sample. Trading right answers for fewer wrong ones isn't a fix.
+
+I could have kept going. But the thresholds had already been checked on those four companies, and tuning them further on the same four would overfit. The number would get better and mean less.
+
+So the matcher stays as it is and the error rate is stated instead. The README has the table, every error written up, and one line of advice for anyone reading a report: treat a low-similarity "reworded" pair in MD&A as a lead to check, not a fact.
+
+## What it can't do
+
+Tables are skipped. Financial tables change every year by design, so only the narrative is compared. It reads 10-Ks only, so foreign issuers that file a 20-F are out, and so are amendments. JPMorgan's Item 7 is a one-line pointer to its annual report, so there's no MD&A to compare there. And a risk factor rewritten heavily enough, below 0.45 and not contained in the other filing, shows up as one paragraph removed and one added.
+
+It runs on the Python standard library and nothing else. Reports for Apple, NVIDIA, JPMorgan Chase and Coca-Cola are on the [demo site](https://nathanaelhub.github.io/10k-diff/). The code and the full audit are in the [repo](https://github.com/nathanaelhub/10k-diff), and there's a short summary on the [project page](/work/10k-diff).
