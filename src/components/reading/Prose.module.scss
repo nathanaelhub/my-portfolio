@@ -70,6 +70,8 @@
     color: var(--rd-accent);
     border-bottom: 1px solid currentColor;
     transition: color 0.15s;
+    /* Long file-path links wrap on phones instead of widening the page. */
+    overflow-wrap: anywhere;
   }
 
   a:hover {
@@ -110,6 +112,46 @@
     font-style: italic;
     color: var(--rd-mute);
     line-height: 1.5;
+  }
+
+  /* Markdown tables. The wrapper scrolls, so a wide table never widens the page. */
+  .tableScroll {
+    margin: 32px 0;
+    overflow-x: auto;
+  }
+
+  .tableScroll:focus-visible {
+    outline: 2px solid var(--rd-accent);
+    outline-offset: 4px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 16px;
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    min-width: 96px;
+    padding: 10px 20px 10px 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--rd-line);
+  }
+
+  th:last-child,
+  td:last-child {
+    padding-right: 0;
+  }
+
+  th {
+    font-weight: 600;
+    color: var(--rd-ink);
+    border-bottom-color: var(--rd-ink);
+    vertical-align: bottom;
   }
 
   hr {
