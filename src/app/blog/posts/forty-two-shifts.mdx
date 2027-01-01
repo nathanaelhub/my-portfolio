@@ -36,8 +36,20 @@ Scoring them again needed more than the positions. Trip ids and stop times come 
 
 That added 62,409 departures across 30 day files, with no duplicate rows. Coverage for those days went from 39% to 61% of scheduled trips. The days after the fix, December 12 to 29, sit at 64%.
 
+## What I found the next day
+
+I said here at first that gaps show up as lower coverage, not as wrong numbers. I hadn't tested that. On December 31 Claude Code checked it before the findings were written, and the scorer was missing buses.
+
+It needed a GPS report within 100 m of a stop. Buses report about every 30 seconds, so one that drives through can pass without a report that close. If that happened at the second timepoint, the whole trip was dropped. Trips that start after midnight were never scored at all.
+
+So the December GPS was scored again, this time using the line between reports. That found 209,436 departures and final arrivals where there had been 158,035, and 83% of scheduled trips instead of 63%. The on-time share, counted the way WeGo counts it, went from 82.7% to 82.4%. The answer was nearly right with a quarter of the data missing, and I had no way of knowing that before.
+
+The counts in the section above are from the old scorer. The recovered November shifts are kept apart now, because most of the raw GPS around them has expired and can't be scored again. Raw GPS is now kept for 90 days.
+
 ## What it still can't do
 
-Coverage still isn't 100%. GitHub starts scheduled runs late under load, sometimes by hours, and the README says gaps like that show up as lower coverage, not as wrong numbers. The findings section is still empty on purpose. It'll be written once there are enough days for the percentages to settle.
+It can't see a bus that never ran. That looks the same as a bus nobody was watching, so the figures say how punctual the buses that ran were. GitHub also starts scheduled runs late under load, sometimes by hours, so mornings and Mondays are watched less.
+
+The findings are in the README now. In December 82% of departures were on time, close to what WeGo reports itself.
 
 The repo is at https://github.com/nathanaelhub/wego-on-time and the live site is at https://nathanaelhub.github.io/wego-on-time/. The project page is [here](/work/wego-on-time).
