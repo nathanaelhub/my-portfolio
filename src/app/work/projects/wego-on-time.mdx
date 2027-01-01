@@ -18,9 +18,9 @@ isNew: true
 
 ## The brief
 
-Riders know their bus is "always late", and the agency reports one systemwide number. This measures
-punctuality route by route from WeGo Public Transit's own public data, so the number can be checked
-rather than argued about. Live at
+Riders know their bus is "always late", and WeGo Public Transit reports its own on-time figures to
+its board. This measures the same thing independently, by route, stop and time of day, from WeGo's
+public GPS feed, so the numbers can be checked rather than argued about. Live at
 [nathanaelhub.github.io/wego-on-time](https://nathanaelhub.github.io/wego-on-time/).
 
 ## The build
@@ -29,9 +29,9 @@ rather than argued about. Live at
   shifts a day that commit each day's scored departures and redeploy the site.
 - **Matching**: each trip's reports are walked against its scheduled timepoints in stop order, so a
   loop route passing the same corner twice gets the right visit.
-- **Scoring**: on time means no more than 1 minute early and 5 minutes late (the range a
-  Transportation Research Board study found most US agencies use). Results carry 95% Wilson ranges,
-  and routes or stops with fewer than 100 departures aren't ranked.
+- **Scoring**: on time is WeGo's own definition, 59 seconds early to 5 minutes 59 seconds late, from
+  the glossary in its monthly board report. Results carry 95% ranges, and routes or stops with fewer
+  than 100 departures aren't ranked.
 
 ## What I learned
 

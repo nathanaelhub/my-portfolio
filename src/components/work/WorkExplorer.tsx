@@ -141,7 +141,7 @@ export function WorkExplorer({ projects }: WorkExplorerProps) {
       <header className={styles.hero}>
         <div className={styles.heroEyebrow}>
           <span className={styles.dot} />
-          Open to roles · summer 2026 &nbsp;·&nbsp; Nashville, TN ↔ Saba, NL
+          Open to roles &nbsp;·&nbsp; Nashville, TN ↔ Saba, NL
         </div>
         <h1 className={styles.heroTitle}>
           Selected work, <em className={styles.heroItalic}>filtered.</em>

@@ -2241,7 +2241,7 @@ export function NearMe() {
 }
 
 // 46 — WeGo On Time: departures along four routes, each dot placed by its delay;
-// the band from 1 minute early to 5 late is "on time".
+// the band from 59 seconds early to 5:59 late (drawn as -1 to +6) is "on time".
 export function WegoOnTime() {
   const A = "#c2571a";
   const rnd = seeded(46);
@@ -2249,7 +2249,7 @@ export function WegoOnTime() {
   const perMin = 18; // px per minute of delay
   return (
     <svg viewBox="0 0 400 300" style={fill} aria-hidden="true">
-      <rect x={x0 - perMin} y="50" width={perMin * 6} height="190" fill={A} opacity="0.1" />
+      <rect x={x0 - perMin} y="50" width={perMin * 7} height="190" fill={A} opacity="0.1" />
       <line
         x1={x0}
         y1="46"
@@ -2265,8 +2265,8 @@ export function WegoOnTime() {
       <text x={x0 - 4} y="40" fontFamily={MONO} fontSize="8" fill="#8a8478">
         0
       </text>
-      <text x={x0 + perMin * 5 - 4} y="40" fontFamily={MONO} fontSize="8" fill="#8a8478">
-        +5 min
+      <text x={x0 + perMin * 6 - 4} y="40" fontFamily={MONO} fontSize="8" fill="#8a8478">
+        +6 min
       </text>
       {["A", "B", "C", "D"].map((route, r) => (
         <g key={route}>
@@ -2283,7 +2283,7 @@ export function WegoOnTime() {
           />
           {[...Array(14)].map((_, i) => {
             const delay = -1.5 + rnd() * (4 + r * 2.2);
-            const on = delay >= -1 && delay <= 5;
+            const on = delay > -1 && delay < 6;
             return (
               <circle
                 key={i}
