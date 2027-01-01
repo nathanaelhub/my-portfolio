@@ -12,7 +12,7 @@ tag: "Civic / Data Pipeline"
 tier: "analysis"
 domains: ["Civic", "Analysis"]
 year: 2026
-metric: "first-stop false early departures 9.7% → 2.1% · collecting since Nov 9"
+metric: "82% on time in December across 190,109 departures · WeGo reports 81–83%"
 isNew: true
 ---
 
@@ -28,10 +28,23 @@ public GPS feed, so the numbers can be checked rather than argued about. Live at
 - **Collection**: WeGo's GTFS-Realtime vehicle positions every 30 seconds, in four GitHub Actions
   shifts a day that commit each day's scored departures and redeploy the site.
 - **Matching**: each trip's reports are walked against its scheduled timepoints in stop order, so a
-  loop route passing the same corner twice gets the right visit.
+  loop route passing the same corner twice gets the right visit. A bus that drives through between two
+  reports is timed where the line between them passes the stop.
 - **Scoring**: on time is WeGo's own definition, 59 seconds early to 5 minutes 59 seconds late, from
-  the glossary in its monthly board report. Results carry 95% ranges, and routes or stops with fewer
-  than 100 departures aren't ranked.
+  the glossary in its monthly board report. Results carry 95% ranges
+  built from how much days differ, and routes or stops with fewer than 100 departures aren't ranked.
+
+## What it found
+
+From December 2 to 30, 2026, 82% of departures were on time (range 80.6 to 82.5%), 7% were early and
+11% late. That's close to WeGo's own figures: 80.7% for October and 83.3% for July to September.
+
+- 90% of departures from a trip's first stop were on time, and 78% of those after it.
+- The evening rush is the weak spot, at 75%. Before 7am it's 89%.
+- The city routes clearly below the system were 41 Golden Valley (73%), 8 8th Avenue South (77%),
+  56 Gallatin Pike (78%) and 55 Murfreesboro Pike (79%).
+
+A bus that never ran isn't counted as late, because it looks the same as one that wasn't watched.
 
 ## What I learned
 
@@ -39,8 +52,12 @@ The first version said buses left up to 54 minutes early. Every one of those was
 GPS track. Buses carry the next trip's label before the trip starts: waiting at a layover spot 83 m
 from the bay, GPS wobbling across the stop's radius, or driving empty past downtown timepoints. Two
 rules fixed it (a bus has only left once it's 300 m away, and a trip starts at its last visit to its
-first stop). False early departures from first stops fell from 9.7% to 2.1%. Findings stay
-unpublished until a few weeks of data have settled.
+first stop). False early departures from first stops fell from 9.7% to 2.1%.
+
+Getting ready to publish the findings turned up a bigger fault. The scorer needed a GPS report within
+100 m of a stop, and buses report about every 30 seconds, so one that drove through was often missed.
+A quarter of the departures were missing. Scoring the same GPS again took the on-time share, counted
+WeGo's way, from 82.7% to 82.4%, so the answer had been nearly right, but only by luck.
 
 ## Stack
 
