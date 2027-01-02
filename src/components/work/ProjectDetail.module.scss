@@ -121,15 +121,17 @@
   background: var(--rd-bone);
 }
 
-.btnPrimary {
+/* Two classes, to outrank the site-wide `a:not(.button)` link colour. Dark text in both
+   themes: white on the accent is only about 3:1. */
+.btn.btnPrimary {
   background: var(--rd-accent);
-  color: #fff;
+  color: #1c1b18;
   border-color: var(--rd-accent);
 }
 
-.btnPrimary:hover {
+.btn.btnPrimary:hover {
   background: var(--rd-accent);
-  color: #fff;
+  color: #1c1b18;
   opacity: 0.9;
 }
 
